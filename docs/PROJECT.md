@@ -81,7 +81,7 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 ## To do
 
 **To finish hosting**
-1. Create a Fly.io org token for `personal` and save it as the GitHub repository secret `FLY_API_TOKEN`. *Waiting for your go-ahead to create the token.*
+1. ~~Create a Fly.io org token and save it as the GitHub secret `FLY_API_TOKEN`.~~ Done.
 2. Run the workflow (push to `main` or "Run workflow" in the Actions tab) → the app is created and deployed.
 3. In Supabase → Authentication → URL Configuration, set Site URL to the Fly URL (needed once auth is added).
 4. If usage grows past the free $5/month, Fly will need a payment card. *Owner: you.*
@@ -121,3 +121,7 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 ### 2026-12-18 – Fly.io prepared
 - Signed in (by you); account has no apps yet. Free plan, account in good standing, no card needed for this size.
 - Added `Dockerfile`, `nginx.conf`, `.dockerignore`, `fly.toml` (region `arn`) and the GitHub Actions deploy workflow.
+
+### 2026-12-18 – Deploy token
+- Org token `github-actions-streamfluencer` (full deploy access, org `personal`) created in the Fly dashboard after your identity check, and saved by you as the GitHub Actions secret `FLY_API_TOKEN`. The token value is not stored anywhere else. To revoke it: Fly dashboard → Tokens.
+- First deploy triggered by pushing this entry.
