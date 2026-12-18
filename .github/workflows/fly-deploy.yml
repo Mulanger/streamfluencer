@@ -23,7 +23,7 @@ jobs:
         run: |
           if [ -n "$FLY_API_TOKEN" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "FLY_API_TOKEN is not set – skipping deploy."; fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.token.outputs.ok == 'true'
 
       - uses: superfly/flyctl-actions/setup-flyctl@master
@@ -42,4 +42,4 @@ jobs:
 
       - name: Deploy
         if: steps.token.outputs.ok == 'true'
-        run: flyctl deploy --remote-only
+        run: flyctl deploy --remote-only --ha=false

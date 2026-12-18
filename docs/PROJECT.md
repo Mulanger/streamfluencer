@@ -59,8 +59,8 @@ How the front end maps it: `is_breaking = true` → Breaking News; everything el
 | Account  | kevin-sjoberg (org `personal`) |
 | Plan     | Free – $5 of usage/month, up to 3 Machines; no card on file |
 | App name | `streamfluencer` (in `fly.toml`; change it there if the name is taken) |
-| Region   | `arn` (Stockholm) |
-| Machine  | shared-cpu-1x, 256 MB, stops when idle, starts on request |
+| Region   | `fra` (Frankfurt) – Fly no longer provisions new machines in `arn` (Stockholm) |
+| Machine  | 1 × shared-cpu-1x, 256 MB (`--ha=false`), stops when idle, starts on request |
 | URL      | https://streamfluencer.fly.dev (once deployed) |
 
 The image is built by Fly's remote builder from the `Dockerfile`: Node builds the static site, nginx serves it on port 8080 with SPA fallback (`/article/…` etc. → `index.html`), long-lived caching for `/assets/`, and a `/healthz` endpoint for health checks.
@@ -120,8 +120,9 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 
 ### 2026-12-18 – Fly.io prepared
 - Signed in (by you); account has no apps yet. Free plan, account in good standing, no card needed for this size.
-- Added `Dockerfile`, `nginx.conf`, `.dockerignore`, `fly.toml` (region `arn`) and the GitHub Actions deploy workflow.
+- Added `Dockerfile`, `nginx.conf`, `.dockerignore`, `fly.toml` and the GitHub Actions deploy workflow.
 
 ### 2026-12-18 – Deploy token
 - Org token `github-actions-streamfluencer` (full deploy access, org `personal`) created in the Fly dashboard after your identity check, and saved by you as the GitHub Actions secret `FLY_API_TOKEN`. The token value is not stored anywhere else. To revoke it: Fly dashboard → Tokens.
 - First deploy triggered by pushing this entry.
+- First deploy: app `streamfluencer` created, image built (20 MB), IPs allocated, but the machine failed to start: region `arn` is deprecated for new resources. Switched to `fra` and to a single machine (`--ha=false`). Also bumped `actions/checkout` to v5 (Node 20 deprecation warning).

@@ -1,6 +1,6 @@
 # Fly.io config – https://fly.io/docs/reference/configuration/
 app = "streamfluencer"
-primary_region = "arn" # Stockholm
+primary_region = "fra" # Frankfurt (arn/Stockholm no longer accepts new machines)
 
 [build]
   # Public values only: these are compiled into the JavaScript bundle.
