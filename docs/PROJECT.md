@@ -128,3 +128,12 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 - First deploy triggered by pushing this entry.
 - First deploy: app `streamfluencer` created, image built (20 MB), IPs allocated, but the machine failed to start: region `arn` is deprecated for new resources. Switched to `fra` and to a single machine (`--ha=false`). Also bumped `actions/checkout` to v5 (Node 20 deprecation warning).
 - Second deploy succeeded: 1 machine in `fra`, live at https://streamfluencer.fly.dev. Verified in a browser: content loads from Supabase, article and profile deep links work, images load, `/healthz` returns 200.
+
+### 2026-12-18 – Mobile scrolling and feel
+- Horizontal rows (Breaking News, stories, Discover streamers and topic chips) can be dragged with the mouse, snap to the nearest card and flick to the next one (`useDragScroll` in `src/hooks.js`). Touch devices keep native scrolling (verified with simulated touch).
+- In the mobile layout, click-and-drag with the mouse scrolls the page vertically with momentum (`useMouseDragPageScroll`), so narrow desktop windows and the preview pane behave like a phone. Drag direction is decided from the first pixels; a drag never counts as a click. Article text stays selectable; desktop is unchanged.
+- Sideways swipes in rows no longer trigger browser back/forward (`overscroll-behavior-x: contain`).
+- App feel on mobile: press feedback on cards and buttons, no text selection or long-press menu on cards and nav, no double-tap-zoom delay.
+- Tapping the current tab in the nav scrolls to the top.
+- Profile "View all" now opens `/news?streamer=<id>` (that streamer's news, with a chip to clear the filter).
+- Fixed 32 px sideways overflow on the profile page at 320 px wide; checked all pages at 320, 360 and 390 px.

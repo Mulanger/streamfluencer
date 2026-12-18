@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { breakingArticles, latestArticles, storyStreamers } from '../data.js';
-import { useTitle } from '../hooks.js';
+import { useDragScroll, useTitle } from '../hooks.js';
 import { BreakingCard, NewsList, StoryRing } from '../components/Cards.jsx';
 import { Logo, SectionHead } from '../components/Chrome.jsx';
 
@@ -8,6 +8,8 @@ export default function Home() {
   useTitle();
   const breaking = breakingArticles();
   const latest = latestArticles();
+  const storiesRef = useDragScroll();
+  const breakingRef = useDragScroll();
 
   return (
     <div className="home">
@@ -15,7 +17,7 @@ export default function Home() {
         <Logo as="h1" />
       </header>
 
-      <nav aria-label="Streamers" className="stories">
+      <nav aria-label="Streamers" className="stories" ref={storiesRef}>
         {storyStreamers().map((s) => (
           <Link key={s.id} to={`/streamer/${s.id}`} className="story">
             <StoryRing s={s} />
@@ -26,7 +28,7 @@ export default function Home() {
 
       <section className="home-section home-section--breaking">
         <SectionHead title="Breaking News" to="/news" />
-        <div className="breaking">
+        <div className="breaking" ref={breakingRef}>
           {breaking.map((a) => (
             <BreakingCard key={a.id} a={a} />
           ))}

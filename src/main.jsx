@@ -4,6 +4,7 @@ import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration, useLoca
 import { StoreProvider } from './store.jsx';
 import { ContentProvider } from './content.jsx';
 import { BottomNav, SiteHeader } from './components/Chrome.jsx';
+import { useMouseDragPageScroll } from './hooks.js';
 import Home from './pages/Home.jsx';
 import Article from './pages/Article.jsx';
 import Profile from './pages/Profile.jsx';
@@ -13,6 +14,7 @@ import './styles.css';
 
 function Layout() {
   const { pathname } = useLocation();
+  useMouseDragPageScroll();
   // Article and profile are full-screen on mobile (no tab bar), as in the design.
   const isDetail = /^\/(article|streamer)\//.test(pathname);
   const isProfile = pathname.startsWith('/streamer/');

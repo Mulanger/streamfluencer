@@ -1,19 +1,29 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { allArticles, categories, getArticle, storyStreamers } from '../data.js';
-import { useTitle } from '../hooks.js';
+import { Link, useSearchParams } from 'react-router-dom';
+import { allArticles, articlesBy, categories, getArticle, getStreamer, storyStreamers } from '../data.js';
+import { useDragScroll, useTitle } from '../hooks.js';
 import { useStore } from '../store.jsx';
 import { FollowPill, NewsList } from '../components/Cards.jsx';
 import { EmptyState, PageHead } from '../components/Chrome.jsx';
 import { AudioIcon, BellIcon, BookmarkIcon } from '../components/Icons.jsx';
 
 export function News() {
-  useTitle('All News');
+  const [params] = useSearchParams();
+  const streamer = getStreamer(params.get('streamer'));
+  const title = streamer ? `News about ${streamer.user}` : 'All News';
+  useTitle(title);
   return (
     <div className="page">
-      <PageHead title="All News" sub="Every story, newest first." />
+      <PageHead title={title} sub={streamer ? 'Newest first.' : 'Every story, newest first.'} />
+      {streamer && (
+        <div className="page__filter">
+          <Link to="/news" className="chip" aria-label={`Show all news, not only ${streamer.user}`}>
+            {streamer.user} <span aria-hidden="true">×</span>
+          </Link>
+        </div>
+      )}
       <div className="page__section">
-        <NewsList items={allArticles()} />
+        <NewsList items={streamer ? articlesBy(streamer.id) : allArticles()} />
       </div>
     </div>
   );
@@ -23,6 +33,8 @@ export function Discover() {
   useTitle('Discover');
   const [cat, setCat] = useState('All');
   const items = allArticles().filter((a) => cat === 'All' || a.cat === cat);
+  const cardsRef = useDragScroll();
+  const chipsRef = useDragScroll();
 
   return (
     <div className="page">
@@ -32,7 +44,7 @@ export function Discover() {
         <div className="section-head section-head--page">
           <h2>Streamers</h2>
         </div>
-        <div className="scards">
+        <div className="scards" ref={cardsRef}>
           {storyStreamers().map((s) => (
             <div key={s.id} className="scard">
               <Link to={`/streamer/${s.id}`} className="scard__link">
@@ -53,7 +65,7 @@ export function Discover() {
         <div className="section-head section-head--page">
           <h2>Browse by topic</h2>
         </div>
-        <div className="chips" role="group" aria-label="Filter by topic">
+        <div className="chips" role="group" aria-label="Filter by topic" ref={chipsRef}>
           {['All', ...categories()].map((c) => (
             <button
               key={c}

@@ -70,7 +70,7 @@ export default function Profile() {
         <section className="profile-news">
           <div className="section-head section-head--profile">
             <h2>Latest News</h2>
-            <Link to="/news" className="view-all">
+            <Link to={`/news?streamer=${p.id}`} className="view-all">
               View all
             </Link>
           </div>

@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV_ITEMS } from './Icons.jsx';
 
 export function Logo({ as: Tag = 'span', className = '' }) {
@@ -10,8 +10,22 @@ export function Logo({ as: Tag = 'span', className = '' }) {
 }
 
 function NavItem({ to, label, Icon, end, labelClass }) {
+  const { pathname } = useLocation();
+  // Like a native tab bar: tapping the tab you are on scrolls back to the top.
+  const onClick = (e) => {
+    if (pathname === to) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
   return (
-    <NavLink to={to} end={end} aria-label={label} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+    <NavLink
+      to={to}
+      end={end}
+      aria-label={label}
+      onClick={onClick}
+      className={({ isActive }) => (isActive ? 'active' : undefined)}
+    >
       {({ isActive }) => (
         <>
           <Icon active={isActive} />
