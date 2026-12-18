@@ -72,10 +72,13 @@ export function BottomNav() {
   );
 }
 
-export function SectionHead({ title, to, className = '' }) {
+export function SectionHead({ title, to, className = '', icon = null }) {
   return (
     <div className={`section-head ${className}`}>
-      <h2>{title}</h2>
+      <h2>
+        {title}
+        {icon}
+      </h2>
       {to && (
         <Link to={to} className="view-all">
           View all

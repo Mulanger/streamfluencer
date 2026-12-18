@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { articlesBy, getStreamer } from '../data.js';
-import { DESKTOP_QUERY, useBack, useMediaQuery, useTitle } from '../hooks.js';
+import { DESKTOP_QUERY, useBack, useFadeImage, useMediaQuery, useTitle } from '../hooks.js';
 import { useStore } from '../store.jsx';
 import { BackIcon, MessageIcon } from '../components/Icons.jsx';
 import { FeedBox, ProfileRow } from '../components/Cards.jsx';
@@ -20,6 +20,7 @@ export default function Profile() {
   const back = useBack();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const [bioOpen, setBioOpen] = useState(false);
+  const bannerImg = useFadeImage();
   useTitle(p?.user);
 
   if (!p) return <NotFound />;
@@ -30,7 +31,7 @@ export default function Profile() {
   return (
     <div className="profile-page">
       <div className="profile-banner">
-        <img src={p.banner} alt="" />
+        <img {...bannerImg} src={p.banner} alt="" />
         <button type="button" className="glass" aria-label="Back" onClick={back}>
           <BackIcon />
         </button>

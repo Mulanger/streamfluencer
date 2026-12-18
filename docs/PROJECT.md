@@ -138,3 +138,10 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 - Profile "View all" now opens `/news?streamer=<id>` (that streamer's news, with a chip to clear the filter).
 - Fixed 32 px sideways overflow on the profile page at 320 px wide; checked all pages at 320, 360 and 390 px.
 - **Feeds scroll inside their own box on mobile** (`FeedBox` in `src/components/Cards.jsx`): Latest News on Home, All News / View all, the streamer profile's Latest News and the Discover "Browse by topic" list. Max height `min(58dvh, 520px)`, `overscroll-behavior: contain` so the page stays still while the feed scrolls, and a fade at the top/bottom edge while there is more to scroll. Changing the topic filter scrolls the box back to the top. Desktop keeps the normal grid. Verified with simulated touch at 390×844: the feed scrolls to its end with 0 px page movement.
+
+### 2026-12-18 – Breaking News feel and loading skeletons
+- Breaking News heading has a red lightning bolt with a lightning-style flicker; each breaking card shows "Right now" with a pulsing red dot (bottom right, replaces "x hours ago" on those cards). Both respect reduced motion.
+- Loading skeletons (`src/components/Skeleton.jsx`): while content loads, the header, tab bar and static headings render immediately and shimmering placeholders fill in for the data, one skeleton per page type (Home, Article, Profile, list pages). Placeholders reuse the real layout classes, measured to land within 0–4 px of the real content (article titles vary with length). Back button works during loading.
+- Skeletons only appear if loading takes longer than 120 ms, so fast loads never flash. Content fades in when ready; card, article and banner images fade in when loaded.
+- Local testing: `http://localhost:5173/?slow=3000` delays content by 3 s (dev builds only, ignored in production).
+- `ContentProvider` moved inside the router layout so nav and headings render before data.

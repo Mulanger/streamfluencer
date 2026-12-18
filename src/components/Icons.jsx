@@ -62,6 +62,14 @@ export function BellIcon() {
   );
 }
 
+export function BoltIcon({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path d="M13.4 2.2 4.6 13.3c-.4.5 0 1.2.6 1.2h5.5l-1.2 7.1c-.1.7.8 1 1.2.5l8.7-11.2c.4-.5 0-1.2-.6-1.2h-5.4l1.1-7c.1-.7-.8-1-1.1-.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function BackIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...line} strokeWidth="2">

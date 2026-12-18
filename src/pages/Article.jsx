@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getArticle } from '../data.js';
-import { useBack, useTitle } from '../hooks.js';
+import { useBack, useFadeImage, useTitle } from '../hooks.js';
 import { useStore } from '../store.jsx';
 import { BackIcon, BookmarkIcon, MoreIcon } from '../components/Icons.jsx';
 import NotFound from './NotFound.jsx';
@@ -12,6 +12,7 @@ export default function Article() {
   const { isSaved, toggleSave } = useStore();
   const back = useBack();
   const [toast, setToast] = useState('');
+  const heroImg = useFadeImage();
   useTitle(a?.title);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function Article() {
   return (
     <div className="article-page">
       <div className="article-hero">
-        <img src={a.img} alt="" style={{ objectPosition: a.pos }} />
+        <img {...heroImg} src={a.img} alt="" style={{ objectPosition: a.pos }} />
         <div className="hero-bar">
           <button type="button" className="glass" aria-label="Back" onClick={back}>
             <BackIcon />

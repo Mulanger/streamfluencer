@@ -3,6 +3,7 @@ import { breakingArticles, latestArticles, storyStreamers } from '../data.js';
 import { useDragScroll, useTitle } from '../hooks.js';
 import { BreakingCard, NewsList, StoryRing } from '../components/Cards.jsx';
 import { Logo, SectionHead } from '../components/Chrome.jsx';
+import { BoltIcon } from '../components/Icons.jsx';
 
 export default function Home() {
   useTitle();
@@ -27,7 +28,7 @@ export default function Home() {
       </nav>
 
       <section className="home-section home-section--breaking">
-        <SectionHead title="Breaking News" to="/news" />
+        <SectionHead title="Breaking News" to="/news" icon={<BoltIcon className="breaking-bolt" />} />
         <div className="breaking" ref={breakingRef}>
           {breaking.map((a) => (
             <BreakingCard key={a.id} a={a} />

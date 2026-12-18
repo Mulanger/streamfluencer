@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../store.jsx';
+import { useFadeImage } from '../hooks.js';
 
 export function Media({ src, pos, className = '', eager = false }) {
+  const fade = useFadeImage();
   return (
     <span className={`media ${className}`}>
       <img
+        {...fade}
         src={src}
         alt=""
         loading={eager ? 'eager' : 'lazy'}
@@ -27,8 +30,7 @@ export function BreakingCard({ a }) {
       <span className="byline">
         <img src={a.author.av} alt="" />
         <span className="byline__user">{a.author.user}</span>
-        <span className="dot byline__desk">•</span>
-        <span className="byline__ago byline__desk">{a.ago}</span>
+        <span className="live-now">Right now</span>
       </span>
     </Link>
   );

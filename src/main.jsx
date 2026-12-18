@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration, useLocation } from 'react-router-dom';
 import { StoreProvider } from './store.jsx';
 import { ContentProvider } from './content.jsx';
+import { PageSkeleton } from './components/Skeleton.jsx';
 import { BottomNav, SiteHeader } from './components/Chrome.jsx';
 import { useMouseDragPageScroll } from './hooks.js';
 import Home from './pages/Home.jsx';
@@ -25,7 +26,9 @@ function Layout() {
       </a>
       <SiteHeader />
       <main id="main">
-        <Outlet />
+        <ContentProvider fallback={<PageSkeleton pathname={pathname} />}>
+          <Outlet />
+        </ContentProvider>
       </main>
       {!isDetail && <BottomNav />}
       <ScrollRestoration />
@@ -33,10 +36,15 @@ function Layout() {
   );
 }
 
-// Remount on id change so per-profile state (expanded bio) resets.
+// Remount on id change so per-page state (expanded bio, image fade-in, toast) resets.
 function ProfileRoute() {
   const { pathname } = useLocation();
   return <Profile key={pathname} />;
+}
+
+function ArticleRoute() {
+  const { pathname } = useLocation();
+  return <Article key={pathname} />;
 }
 
 const router = createBrowserRouter([
@@ -44,7 +52,7 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <Home /> },
-      { path: '/article/:id', element: <Article /> },
+      { path: '/article/:id', element: <ArticleRoute /> },
       { path: '/streamer/:id', element: <ProfileRoute /> },
       { path: '/news', element: <News /> },
       { path: '/discover', element: <Discover /> },
@@ -59,9 +67,7 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <StoreProvider>
-      <ContentProvider>
-        <RouterProvider router={router} />
-      </ContentProvider>
+      <RouterProvider router={router} />
     </StoreProvider>
   </StrictMode>,
 );

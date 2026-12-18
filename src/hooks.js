@@ -256,3 +256,13 @@ export function useDragScroll() {
 
   return ref;
 }
+
+/** Props for an <img> that fades in once loaded (also when it was already cached). */
+export function useFadeImage() {
+  const [loaded, setLoaded] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (ref.current?.complete && ref.current.naturalWidth) setLoaded(true);
+  }, []);
+  return { ref, onLoad: () => setLoaded(true), className: `fade-img${loaded ? ' is-loaded' : ''}` };
+}
