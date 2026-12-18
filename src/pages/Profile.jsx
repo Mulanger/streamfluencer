@@ -4,7 +4,7 @@ import { articlesBy, getStreamer } from '../data.js';
 import { DESKTOP_QUERY, useBack, useMediaQuery, useTitle } from '../hooks.js';
 import { useStore } from '../store.jsx';
 import { BackIcon, MessageIcon } from '../components/Icons.jsx';
-import { ProfileRow } from '../components/Cards.jsx';
+import { FeedBox, ProfileRow } from '../components/Cards.jsx';
 import NotFound from './NotFound.jsx';
 
 // The designs cut the bio at 118 characters on mobile and 150 on desktop.
@@ -74,11 +74,13 @@ export default function Profile() {
               View all
             </Link>
           </div>
-          <div className="prows">
-            {items.map((a) => (
-              <ProfileRow key={a.id} a={a} />
-            ))}
-          </div>
+          <FeedBox label={`Latest News about ${p.user}`}>
+            <div className="prows">
+              {items.map((a) => (
+                <ProfileRow key={a.id} a={a} />
+              ))}
+            </div>
+          </FeedBox>
         </section>
       </div>
     </div>

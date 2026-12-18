@@ -44,6 +44,7 @@ export function useMouseDragPageScroll() {
     let startX = 0;
     let startY = 0;
     let startTop = 0;
+    let target = null; // a .feed-box that can scroll, or null for the page
     let lastY = 0;
     let lastT = 0;
     let velocity = 0;
@@ -60,7 +61,9 @@ export function useMouseDragPageScroll() {
       id = e.pointerId;
       startX = e.clientX;
       startY = lastY = e.clientY;
-      startTop = window.scrollY;
+      const box = e.target.closest('.feed-box');
+      target = box && box.scrollHeight > box.clientHeight + 1 ? box : null;
+      startTop = target ? target.scrollTop : window.scrollY;
       lastT = performance.now();
       velocity = 0;
       dragging = false;
@@ -83,7 +86,8 @@ export function useMouseDragPageScroll() {
       velocity = (e.clientY - lastY) / Math.max(1, now - lastT);
       lastY = e.clientY;
       lastT = now;
-      window.scrollTo(0, startTop - dy);
+      if (target) target.scrollTop = startTop - dy;
+      else window.scrollTo(0, startTop - dy);
       e.preventDefault();
     };
 
@@ -99,9 +103,11 @@ export function useMouseDragPageScroll() {
       // Momentum: keep gliding and slow down, like a flick on a phone.
       let v = -velocity * 16; // px per frame
       if (performance.now() - lastT > 80) v = 0; // finger was held still before release
+      const scroller = target;
       const step = () => {
         if (Math.abs(v) < 0.5) return;
-        window.scrollBy(0, v);
+        if (scroller) scroller.scrollTop += v;
+        else window.scrollBy(0, v);
         v *= 0.95;
         raf = requestAnimationFrame(step);
       };
@@ -125,6 +131,7 @@ export function useMouseDragPageScroll() {
     document.addEventListener('click', onClick, true);
     document.addEventListener('dragstart', onDragStart);
     window.addEventListener('wheel', stopMomentum, { passive: true });
+    window.addEventListener('touchstart', stopMomentum, { passive: true });
     return () => {
       stopMomentum();
       document.removeEventListener('pointerdown', onDown);
@@ -134,6 +141,7 @@ export function useMouseDragPageScroll() {
       document.removeEventListener('click', onClick, true);
       document.removeEventListener('dragstart', onDragStart);
       window.removeEventListener('wheel', stopMomentum);
+      window.removeEventListener('touchstart', stopMomentum);
     };
   }, []);
 }

@@ -1704,3 +1704,42 @@ html {
 .is-page-dragging :active {
   transform: none !important;
 }
+
+/* ---------- Feeds that scroll inside their own box (mobile) ---------- */
+
+@media (max-width: 767px) {
+  .feed-box {
+    --fade-top: 0px;
+    --fade-bottom: 0px;
+    max-height: min(58vh, 520px);
+    max-height: min(58dvh, 520px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain; /* the page does not move while you scroll the feed */
+    scrollbar-width: none;
+    padding: 4px 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+  }
+
+  .feed-box::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feed-box:focus {
+    outline: none;
+  }
+
+  .feed-box.is-scrollable:not(.at-start) {
+    --fade-top: 28px;
+  }
+
+  .feed-box.is-scrollable:not(.at-end) {
+    --fade-bottom: 56px;
+  }
+
+  /* The profile body already has side padding */
+  .profile-news .feed-box {
+    margin: 0 -22px;
+    padding: 4px 22px;
+  }
+}

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 
@@ -51,13 +52,59 @@ export function NewsRow({ a }) {
   );
 }
 
-export function NewsList({ items }) {
+/**
+ * On mobile a feed scrolls inside its own box (fixed max height), with a fade at the
+ * edge that still has more content. On desktop it is a normal part of the page.
+ * `resetKey` scrolls the box back to the top when it changes (e.g. a new filter).
+ */
+export function FeedBox({ children, resetKey, label }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const update = () => {
+      const scrollable = el.scrollHeight > el.clientHeight + 1;
+      el.classList.toggle('is-scrollable', scrollable);
+      el.classList.toggle('at-start', el.scrollTop <= 1);
+      el.classList.toggle('at-end', el.scrollTop + el.clientHeight >= el.scrollHeight - 1);
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener('scroll', update);
+      ro.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (ref.current) ref.current.scrollTop = 0;
+  }, [resetKey]);
+
   return (
+    <div className="feed-box at-start" ref={ref} role="region" aria-label={label} tabIndex={-1}>
+      {children}
+    </div>
+  );
+}
+
+export function NewsList({ items, boxed = false, resetKey, label }) {
+  const list = (
     <div className="news-list">
       {items.map((a) => (
         <NewsRow key={a.id} a={a} />
       ))}
     </div>
+  );
+  return boxed ? (
+    <FeedBox resetKey={resetKey} label={label}>
+      {list}
+    </FeedBox>
+  ) : (
+    list
   );
 }
 

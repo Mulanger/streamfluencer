@@ -23,7 +23,7 @@ export function News() {
         </div>
       )}
       <div className="page__section">
-        <NewsList items={streamer ? articlesBy(streamer.id) : allArticles()} />
+        <NewsList items={streamer ? articlesBy(streamer.id) : allArticles()} boxed resetKey={streamer?.id} label={title} />
       </div>
     </div>
   );
@@ -78,7 +78,7 @@ export function Discover() {
             </button>
           ))}
         </div>
-        <NewsList items={items} />
+        <NewsList items={items} boxed resetKey={cat} label={`${cat} stories`} />
       </section>
     </div>
   );

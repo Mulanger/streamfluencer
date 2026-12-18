@@ -37,7 +37,7 @@ export default function Home() {
 
       <section className="home-section home-section--latest">
         <SectionHead title="Latest News" to="/news" className="section-head--latest" />
-        <NewsList items={latest} />
+        <NewsList items={latest} boxed label="Latest News" />
       </section>
     </div>
   );

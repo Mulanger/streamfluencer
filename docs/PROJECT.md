@@ -137,3 +137,4 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 - Tapping the current tab in the nav scrolls to the top.
 - Profile "View all" now opens `/news?streamer=<id>` (that streamer's news, with a chip to clear the filter).
 - Fixed 32 px sideways overflow on the profile page at 320 px wide; checked all pages at 320, 360 and 390 px.
+- **Feeds scroll inside their own box on mobile** (`FeedBox` in `src/components/Cards.jsx`): Latest News on Home, All News / View all, the streamer profile's Latest News and the Discover "Browse by topic" list. Max height `min(58dvh, 520px)`, `overscroll-behavior: contain` so the page stays still while the feed scrolls, and a fade at the top/bottom edge while there is more to scroll. Changing the topic filter scrolls the box back to the top. Desktop keeps the normal grid. Verified with simulated touch at 390×844: the feed scrolls to its end with 0 px page movement.
