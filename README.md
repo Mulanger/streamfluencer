@@ -1,59 +1,73 @@
-# Streamfluencer – webbplats
+# Streamfluencer
 
-Byggd från designen i `Streamfluencer-project-full.zip`:
+News about the streamers you follow. React + Vite front end, Supabase for content, Fly.io for hosting.
 
-- **Mobil (under 768 px):** Home, Article och Streamer profile enligt mobildesignen (390 × 844), med flikmenyn längst ner.
-- **Desktop (från 768 px):** samma tre sidor enligt desktopdesignen (1440 px, innehåll max 1240 px), med toppmenyn och loggan i mitten. Mellan 768 och 860 px döljs menytexterna och bara ikonerna visas, precis som i designen.
+- **Mobile (< 768 px):** follows the mobile design (Home, Article, Streamer profile, bottom tab bar).
+- **Desktop (≥ 768 px):** follows the desktop design (top nav with centred logo, card grids, 21:9 article hero).
 
-## Starta på localhost
+See **[docs/PROJECT.md](docs/PROJECT.md)** for the full setup log: what has been built, how the infrastructure is configured, and what is left to do.
 
-Kräver [Node.js](https://nodejs.org) 20.19 eller senare (eller 22.12+).
+## Run locally
 
-**Enklast:** dubbelklicka på `start.bat`. Första gången installeras paketen (tar en minut), sedan öppnas sajten i webbläsaren.
+Requires [Node.js](https://nodejs.org) 20.19+ (or 22.12+).
 
-**Eller i en terminal i den här mappen:**
+**Windows:** double-click `start.bat`. It creates `.env` if missing, installs packages and opens http://localhost:5173.
 
-```
+**Any OS:**
+
+```bash
+cp .env.example .env   # then fill in the Supabase values (see below)
 npm install
-npm run dev
+npm run dev            # http://localhost:5173
 ```
 
-Öppna sedan http://localhost:5173
+| Command           | What it does                              |
+| ----------------- | ----------------------------------------- |
+| `npm run dev`     | Dev server with hot reload                |
+| `npm run build`   | Production build to `dist/`               |
+| `npm run preview` | Serves the production build on port 4173  |
 
-Andra kommandon:
+### Environment variables
 
-| Kommando          | Vad det gör                                   |
-| ----------------- | --------------------------------------------- |
-| `npm run dev`     | Utvecklingsserver med live-uppdatering        |
-| `npm run build`   | Bygger färdig sajt till `dist/`               |
-| `npm run preview` | Visar det byggda resultatet på localhost:4173 |
+| Variable                        | Where to find it                                          |
+| ------------------------------- | --------------------------------------------------------- |
+| `VITE_SUPABASE_URL`             | Supabase → Project Settings → API Keys (project URL)      |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase → Project Settings → API Keys → Publishable key |
+| `VITE_SITE_URL`                 | Public URL of the site                                    |
 
-## Sidor
+Without the Supabase variables the site still runs, using the bundled content in `src/fallbackContent.js`.
 
-| Adress              | Sida                                               |
-| ------------------- | -------------------------------------------------- |
-| `/`                 | Home (stories, Breaking News, Latest News)         |
-| `/article/m1`       | Artikel (alla 12 artiklar har egna adresser)       |
-| `/streamer/mira`    | Streamerprofil (mira, kai, theo, jay, lina, erik)  |
-| `/news`             | Alla nyheter (dit "View all" leder)                |
-| `/discover`         | Streamers och filtrering per ämne                  |
-| `/bookmarks`        | Sparade artiklar                                   |
-| `/notifications`    | Nya artiklar om streamers du följer                |
-| `/audio`            | "Coming soon"                                      |
+## Pages
 
-Discover, Bookmarks, Notifications, Audio och All News finns inte i designen. De är byggda i samma stil så att menyknapparna leder någonstans.
+| Path              | Page                                              |
+| ----------------- | ------------------------------------------------- |
+| `/`               | Home – stories, Breaking News, Latest News        |
+| `/article/:id`    | Article                                           |
+| `/streamer/:id`   | Streamer profile                                  |
+| `/news`           | All news ("View all")                             |
+| `/discover`       | Streamers + filter by topic                       |
+| `/bookmarks`      | Saved articles                                    |
+| `/notifications`  | New stories about followed streamers              |
+| `/audio`          | Coming soon                                       |
 
-Bokmärken och följ/avfölj sparas i webbläsarens localStorage.
-
-## Struktur
+## Project structure
 
 ```
-public/images/      bilderna från designen (avatars, banners, articles)
-src/data.js         streamers och artiklar
-src/styles.css      all styling – mobil först, desktop i @media (min-width: 768px)
-src/pages/          Home, Article, Profile + extrasidorna
-src/components/     meny, kort, ikoner
-src/store.jsx       bokmärken och följ-status
+src/
+  main.jsx              routes + app shell
+  content.jsx           loads streamers/articles from Supabase (falls back to bundled content)
+  data.js               read helpers used by the pages
+  fallbackContent.js    bundled copy of the seed content
+  store.jsx             bookmarks + follows (localStorage)
+  lib/supabase.js       Supabase client
+  lib/time.js           "2 hours ago" formatting
+  pages/                Home, Article, Profile, Discover, Bookmarks, …
+  components/           nav, cards, icons
+  styles.css            all styling – mobile first, desktop in @media (min-width: 768px)
+public/images/          images from the design
+supabase/migrations/    database schema (run in order)
+supabase/seed.sql       initial content
+Dockerfile, nginx.conf  production image (static build served by nginx)
+fly.toml                Fly.io app config
+.github/workflows/      deploy to Fly.io on push to main
 ```
-
-Accentfärgen ändras i `src/styles.css` (`--accent`).

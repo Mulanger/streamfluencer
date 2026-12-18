@@ -54,7 +54,7 @@ export function Discover() {
           <h2>Browse by topic</h2>
         </div>
         <div className="chips" role="group" aria-label="Filter by topic">
-          {['All', ...categories].map((c) => (
+          {['All', ...categories()].map((c) => (
             <button
               key={c}
               type="button"

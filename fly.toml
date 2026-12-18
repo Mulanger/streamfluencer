@@ -1,0 +1,29 @@
+# Fly.io config – https://fly.io/docs/reference/configuration/
+app = "streamfluencer"
+primary_region = "arn" # Stockholm
+
+[build]
+  # Public values only: these are compiled into the JavaScript bundle.
+  [build.args]
+    VITE_SUPABASE_URL = "https://fuduaqbtdnmnnpqpqyoh.supabase.co"
+    VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nX-wO_0X6Voiw0jqSluL8w_hgFwRUp2"
+    VITE_SITE_URL = "https://streamfluencer.fly.dev"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/healthz"
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

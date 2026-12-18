@@ -1,0 +1,122 @@
+# Streamfluencer – project log
+
+Running record of what has been built and how the project is set up. Newest entries at the bottom of the log; the reference sections reflect the current state.
+
+---
+
+## Current state (2026-12-18)
+
+| Area        | Status | Notes |
+| ----------- | ------ | ----- |
+| Front end   | ✅ Done | React 19 + Vite, mobile and desktop designs implemented |
+| Repository  | ✅ Done | https://github.com/Mulanger/streamfluencer (`main`) |
+| Database    | ✅ Done | Supabase project created, schema + seed applied, RLS on |
+| App ↔ DB    | ✅ Done | Content is loaded from Supabase; bundled content as fallback |
+| Hosting     | 🟡 Ready to deploy | Dockerfile, nginx, `fly.toml` and GitHub Actions workflow in place; Fly app and deploy token not created yet |
+| Auth        | ⬜ Not started | Tables for per-user bookmarks/follows exist; UI still uses localStorage |
+
+---
+
+## Reference
+
+### Supabase
+
+| Setting        | Value |
+| -------------- | ----- |
+| Organization   | Streamfluencer |
+| Project        | Mulanger's Project |
+| Project ref    | `fuduaqbtdnmnnpqpqyoh` |
+| Region         | eu-west-1 (Ireland) |
+| Plan           | Free |
+| API URL        | `https://fuduaqbtdnmnnpqpqyoh.supabase.co` |
+| Dashboard      | https://supabase.com/dashboard/project/fuduaqbtdnmnnpqpqyoh |
+
+**Keys**
+
+- The site uses the **publishable key** (`sb_publishable_…`). It is safe in the browser because every table has Row Level Security. It is in `fly.toml` and in your local `.env`.
+- The **secret key** (`sb_secret_…`) is never used by the front end and must never be committed or put in a `VITE_` variable.
+- Supabase retires the legacy `anon`/`service_role` keys in early 2027; this project already uses the new key types.
+
+**Schema** (`supabase/migrations/`)
+
+| Table       | Purpose | Access (RLS) |
+| ----------- | ------- | ------------ |
+| `streamers` | Streamer profiles (`id`, `username`, `tag`, `avatar_url`, `banner_url`, `bio`, `position`) | Anyone can read |
+| `articles`  | News articles (`streamer_id`, `category`, `image_url`, `image_position`, `title`, `lead`, `highlight`, `body text[]`, `read_minutes`, `is_breaking`, `published_at`) | Anyone can read |
+| `bookmarks` | `(user_id, article_id)` | Signed-in user: own rows only |
+| `follows`   | `(user_id, streamer_id)` | Signed-in user: own rows only |
+
+Nobody can write `streamers`/`articles` through the public API (verified: anonymous insert → 401). Content is edited in the Supabase Table Editor or SQL editor.
+
+How the front end maps it: `is_breaking = true` → Breaking News; everything else → Latest News, newest first by `published_at`. "2 hours ago" is calculated from `published_at`. Stories are ordered by `position`.
+
+**Re-creating the database** (new project or local Supabase): run the migrations in filename order, then `supabase/seed.sql`, in the SQL editor (or `supabase db reset` with the Supabase CLI).
+
+### Fly.io
+
+| Setting  | Value |
+| -------- | ----- |
+| Account  | kevin-sjoberg |
+| App name | `streamfluencer` (in `fly.toml`; change it there if the name is taken) |
+| Region   | `arn` (Stockholm) |
+| Machine  | shared-cpu-1x, 256 MB, stops when idle, starts on request |
+| URL      | https://streamfluencer.fly.dev (once deployed) |
+
+The image is built by Fly's remote builder from the `Dockerfile`: Node builds the static site, nginx serves it on port 8080 with SPA fallback (`/article/…` etc. → `index.html`), long-lived caching for `/assets/`, and a `/healthz` endpoint for health checks.
+
+Build-time config (Supabase URL, publishable key, site URL) lives in `[build.args]` in `fly.toml`. These are public values.
+
+**Continuous deployment:** `.github/workflows/fly-deploy.yml` runs `flyctl deploy --remote-only` on every push to `main`. It needs a GitHub repository secret `FLY_API_TOKEN`; until it exists the job is skipped (shows as green, does nothing).
+
+### Local development
+
+- Local copy: `D:\streamfluencer\website` (git repo tracking `origin/main`).
+- `.env` is git-ignored; `.env.example` is the template.
+- `start.bat` creates `.env` if missing, runs `npm install` and starts the dev server.
+- Design source: `D:\streamfluencer\design-full` (unzipped `Streamfluencer-project-full.zip`). `D:\streamfluencer\design` is an older export without desktop and can be deleted.
+
+---
+
+## To do
+
+**To finish hosting**
+1. Add a payment card to the Fly.io account (Fly requires one before deploying). *Owner: you.*
+2. Create the Fly app `streamfluencer` and an org deploy token, then save the token as the GitHub secret `FLY_API_TOKEN`. *Claude can do this once you approve creating the token.*
+3. Push to `main` (or run the workflow manually) → first deploy.
+4. In Supabase → Authentication → URL Configuration, set Site URL to the Fly URL (needed once auth is added).
+
+**Product**
+- User accounts (Supabase Auth) and moving bookmarks/follows from localStorage to the `bookmarks`/`follows` tables.
+- Move images to Supabase Storage so new articles can be added without a deploy.
+- A simple admin/editor flow for publishing articles.
+- Real pages for Audio and Messages (not designed yet).
+- Custom domain on Fly.io.
+
+---
+
+## Log
+
+### 2026-12-18 – Site built from the design
+- Found the design export (`Streamfluencer-project.zip`, mobile only). The zip contained no images; the 24 originals were pulled from the Claude Design project instead.
+- Built a React + Vite site: Home, Article, Streamer profile per the mobile design.
+- Desktop design added to the project later (`Streamfluencer-project-full.zip`); desktop layout rebuilt to follow it exactly (breakpoint 768 px; labels hidden 768–860 px as in the design).
+- Extra pages in the same style so nav items lead somewhere: Discover, Bookmarks, Notifications, Audio (coming soon), All News, 404.
+- Bookmarks and follows persisted in localStorage.
+- Tested with Playwright at 390 px, 820 px and 1440 px: navigation, bookmarks, follow toggle, Read More, scroll restoration, deep links, 404.
+
+### 2026-12-18 – Repository and environment
+- `.env.example` (committed) and `.env` (local, git-ignored).
+- Initial commit pushed to `Mulanger/streamfluencer` on `main`.
+- `D:\streamfluencer\website` turned into a git repo tracking `origin/main`.
+
+### 2026-12-18 – Supabase
+- Signed in (by you) and project created in the Streamfluencer org.
+- Applied `20261218120000_init.sql` (tables, indexes, RLS policies) and `seed.sql` (6 streamers, 12 articles) via the SQL editor.
+- Applied `20261218130000_streamer_position.sql` (story order).
+- Verified through the public API: 12 articles in the right order, 6 streamers, anonymous writes rejected, bookmarks not readable anonymously.
+- Front end now loads content from Supabase (`src/content.jsx`). Falls back to bundled content if env vars are missing, the request fails or takes over 6 s. Tested all three paths.
+- Env var renamed from `VITE_SUPABASE_ANON_KEY` to `VITE_SUPABASE_PUBLISHABLE_KEY` to match Supabase's new key types.
+
+### 2026-12-18 – Fly.io prepared
+- Signed in (by you); account has no apps yet.
+- Added `Dockerfile`, `nginx.conf`, `.dockerignore`, `fly.toml` (region `arn`) and the GitHub Actions deploy workflow.

@@ -1565,3 +1565,7 @@ p {
     transform: none;
   }
 }
+
+.app-loading {
+  min-height: 100vh;
+}

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration, useLocation } from 'react-router-dom';
 import { StoreProvider } from './store.jsx';
+import { ContentProvider } from './content.jsx';
 import { BottomNav, SiteHeader } from './components/Chrome.jsx';
 import Home from './pages/Home.jsx';
 import Article from './pages/Article.jsx';
@@ -56,7 +57,9 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <StoreProvider>
-      <RouterProvider router={router} />
+      <ContentProvider>
+        <RouterProvider router={router} />
+      </ContentProvider>
     </StoreProvider>
   </StrictMode>,
 );

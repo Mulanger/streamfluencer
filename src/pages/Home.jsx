@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
-import { breakingIds, getArticle, latestIds, storyStreamers } from '../data.js';
+import { breakingArticles, latestArticles, storyStreamers } from '../data.js';
 import { useTitle } from '../hooks.js';
 import { BreakingCard, NewsList, StoryRing } from '../components/Cards.jsx';
 import { Logo, SectionHead } from '../components/Chrome.jsx';
 
 export default function Home() {
   useTitle();
-  const breaking = breakingIds.map(getArticle);
-  const latest = latestIds.map(getArticle);
+  const breaking = breakingArticles();
+  const latest = latestArticles();
 
   return (
     <div className="home">
