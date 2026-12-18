@@ -1,0 +1,106 @@
+import { Link } from 'react-router-dom';
+import { useStore } from '../store.jsx';
+
+export function Media({ src, pos, className = '', eager = false }) {
+  return (
+    <span className={`media ${className}`}>
+      <img
+        src={src}
+        alt=""
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        style={pos ? { objectPosition: pos } : undefined}
+      />
+    </span>
+  );
+}
+
+const href = (a) => `/article/${a.id}`;
+
+/** Breaking News card: carousel item on mobile, grid tile on desktop. */
+export function BreakingCard({ a }) {
+  return (
+    <Link to={href(a)} className="bcard">
+      <Media src={a.img} pos={a.pos} className="bcard__media" eager />
+      <span className="bcard__title title">{a.title}</span>
+      <span className="byline">
+        <img src={a.author.av} alt="" />
+        <span className="byline__user">{a.author.user}</span>
+        <span className="dot byline__desk">•</span>
+        <span className="byline__ago byline__desk">{a.ago}</span>
+      </span>
+    </Link>
+  );
+}
+
+/** Latest News row. */
+export function NewsRow({ a }) {
+  return (
+    <Link to={href(a)} className="nrow">
+      <Media src={a.img} pos={a.pos} className="nrow__media" />
+      <span className="nrow__body">
+        <span className="meta">
+          <img src={a.author.av} alt="" />
+          <span className="meta__user">{a.author.user}</span>
+          <span className="dot">•</span>
+          <span>{a.ago}</span>
+        </span>
+        <span className="nrow__title title">{a.title}</span>
+      </span>
+    </Link>
+  );
+}
+
+export function NewsList({ items }) {
+  return (
+    <div className="news-list">
+      {items.map((a) => (
+        <NewsRow key={a.id} a={a} />
+      ))}
+    </div>
+  );
+}
+
+/** Row on the streamer profile ("Latest News" from that streamer). */
+export function ProfileRow({ a }) {
+  return (
+    <Link to={href(a)} className="prow">
+      <Media src={a.img} pos={a.pos} className="prow__media" />
+      <span className="prow__body">
+        <span className="prow__ago">{a.ago}</span>
+        <span className="prow__title title">{a.title}</span>
+        <span className="tags">
+          <span className="cat">{a.cat}</span>
+          <span className="dot">•</span>
+          <span>{a.read}</span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+export function FollowPill({ sid, name }) {
+  const { isFollowing, toggleFollow } = useStore();
+  const on = isFollowing(sid);
+  return (
+    <button
+      type="button"
+      className={`pill ${on ? 'pill--on' : 'pill--off'}`}
+      aria-pressed={on}
+      aria-label={`${on ? 'Unfollow' : 'Follow'} ${name}`}
+      onClick={() => toggleFollow(sid)}
+    >
+      {on ? 'Following' : 'Follow'}
+    </button>
+  );
+}
+
+export function StoryRing({ s }) {
+  return (
+    <span className="story__ring">
+      <span>
+        <img src={s.av} alt="" />
+      </span>
+    </span>
+  );
+}

@@ -1,0 +1,42 @@
+import { Link } from 'react-router-dom';
+import { breakingIds, getArticle, latestIds, storyStreamers } from '../data.js';
+import { useTitle } from '../hooks.js';
+import { BreakingCard, NewsList, StoryRing } from '../components/Cards.jsx';
+import { Logo, SectionHead } from '../components/Chrome.jsx';
+
+export default function Home() {
+  useTitle();
+  const breaking = breakingIds.map(getArticle);
+  const latest = latestIds.map(getArticle);
+
+  return (
+    <div className="home">
+      <header className="home-logo">
+        <Logo as="h1" />
+      </header>
+
+      <nav aria-label="Streamers" className="stories">
+        {storyStreamers().map((s) => (
+          <Link key={s.id} to={`/streamer/${s.id}`} className="story">
+            <StoryRing s={s} />
+            <span className="story__name">{s.user}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <section className="home-section home-section--breaking">
+        <SectionHead title="Breaking News" to="/news" />
+        <div className="breaking">
+          {breaking.map((a) => (
+            <BreakingCard key={a.id} a={a} />
+          ))}
+        </div>
+      </section>
+
+      <section className="home-section home-section--latest">
+        <SectionHead title="Latest News" to="/news" className="section-head--latest" />
+        <NewsList items={latest} />
+      </section>
+    </div>
+  );
+}
