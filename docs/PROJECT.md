@@ -56,7 +56,8 @@ How the front end maps it: `is_breaking = true` → Breaking News; everything el
 
 | Setting  | Value |
 | -------- | ----- |
-| Account  | kevin-sjoberg |
+| Account  | kevin-sjoberg (org `personal`) |
+| Plan     | Free – $5 of usage/month, up to 3 Machines; no card on file |
 | App name | `streamfluencer` (in `fly.toml`; change it there if the name is taken) |
 | Region   | `arn` (Stockholm) |
 | Machine  | shared-cpu-1x, 256 MB, stops when idle, starts on request |
@@ -66,7 +67,7 @@ The image is built by Fly's remote builder from the `Dockerfile`: Node builds th
 
 Build-time config (Supabase URL, publishable key, site URL) lives in `[build.args]` in `fly.toml`. These are public values.
 
-**Continuous deployment:** `.github/workflows/fly-deploy.yml` runs `flyctl deploy --remote-only` on every push to `main`. It needs a GitHub repository secret `FLY_API_TOKEN`; until it exists the job is skipped (shows as green, does nothing).
+**Continuous deployment:** `.github/workflows/fly-deploy.yml` runs on every push to `main` (or manually from the Actions tab). It creates the app on the first run if it does not exist, then runs `flyctl deploy --remote-only`. It needs a GitHub repository secret `FLY_API_TOKEN`; until it exists the job is skipped (shows as green, does nothing).
 
 ### Local development
 
@@ -80,10 +81,10 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 ## To do
 
 **To finish hosting**
-1. Add a payment card to the Fly.io account (Fly requires one before deploying). *Owner: you.*
-2. Create the Fly app `streamfluencer` and an org deploy token, then save the token as the GitHub secret `FLY_API_TOKEN`. *Claude can do this once you approve creating the token.*
-3. Push to `main` (or run the workflow manually) → first deploy.
-4. In Supabase → Authentication → URL Configuration, set Site URL to the Fly URL (needed once auth is added).
+1. Create a Fly.io org token for `personal` and save it as the GitHub repository secret `FLY_API_TOKEN`. *Waiting for your go-ahead to create the token.*
+2. Run the workflow (push to `main` or "Run workflow" in the Actions tab) → the app is created and deployed.
+3. In Supabase → Authentication → URL Configuration, set Site URL to the Fly URL (needed once auth is added).
+4. If usage grows past the free $5/month, Fly will need a payment card. *Owner: you.*
 
 **Product**
 - User accounts (Supabase Auth) and moving bookmarks/follows from localStorage to the `bookmarks`/`follows` tables.
@@ -118,5 +119,5 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 - Env var renamed from `VITE_SUPABASE_ANON_KEY` to `VITE_SUPABASE_PUBLISHABLE_KEY` to match Supabase's new key types.
 
 ### 2026-12-18 – Fly.io prepared
-- Signed in (by you); account has no apps yet.
+- Signed in (by you); account has no apps yet. Free plan, account in good standing, no card needed for this size.
 - Added `Dockerfile`, `nginx.conf`, `.dockerignore`, `fly.toml` (region `arn`) and the GitHub Actions deploy workflow.
