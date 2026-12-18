@@ -12,7 +12,7 @@ Running record of what has been built and how the project is set up. Newest entr
 | Repository  | ✅ Done | https://github.com/Mulanger/streamfluencer (`main`) |
 | Database    | ✅ Done | Supabase project created, schema + seed applied, RLS on |
 | App ↔ DB    | ✅ Done | Content is loaded from Supabase; bundled content as fallback |
-| Hosting     | 🟡 Ready to deploy | Dockerfile, nginx, `fly.toml` and GitHub Actions workflow in place; Fly app and deploy token not created yet |
+| Hosting     | ✅ Live | https://streamfluencer.fly.dev – deploys automatically on every push to `main` |
 | Auth        | ⬜ Not started | Tables for per-user bookmarks/follows exist; UI still uses localStorage |
 
 ---
@@ -61,7 +61,8 @@ How the front end maps it: `is_breaking = true` → Breaking News; everything el
 | App name | `streamfluencer` (in `fly.toml`; change it there if the name is taken) |
 | Region   | `fra` (Frankfurt) – Fly no longer provisions new machines in `arn` (Stockholm) |
 | Machine  | 1 × shared-cpu-1x, 256 MB (`--ha=false`), stops when idle, starts on request |
-| URL      | https://streamfluencer.fly.dev (once deployed) |
+| URL      | https://streamfluencer.fly.dev |
+| IPs      | shared IPv4 66.241.124.123, dedicated IPv6 2a09:8280:1::25e:c437:0 |
 
 The image is built by Fly's remote builder from the `Dockerfile`: Node builds the static site, nginx serves it on port 8080 with SPA fallback (`/article/…` etc. → `index.html`), long-lived caching for `/assets/`, and a `/healthz` endpoint for health checks.
 
@@ -82,7 +83,7 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 
 **To finish hosting**
 1. ~~Create a Fly.io org token and save it as the GitHub secret `FLY_API_TOKEN`.~~ Done.
-2. Run the workflow (push to `main` or "Run workflow" in the Actions tab) → the app is created and deployed.
+2. ~~First deploy.~~ Done – live at https://streamfluencer.fly.dev.
 3. In Supabase → Authentication → URL Configuration, set Site URL to the Fly URL (needed once auth is added).
 4. If usage grows past the free $5/month, Fly will need a payment card. *Owner: you.*
 
@@ -126,3 +127,4 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 - Org token `github-actions-streamfluencer` (full deploy access, org `personal`) created in the Fly dashboard after your identity check, and saved by you as the GitHub Actions secret `FLY_API_TOKEN`. The token value is not stored anywhere else. To revoke it: Fly dashboard → Tokens.
 - First deploy triggered by pushing this entry.
 - First deploy: app `streamfluencer` created, image built (20 MB), IPs allocated, but the machine failed to start: region `arn` is deprecated for new resources. Switched to `fra` and to a single machine (`--ha=false`). Also bumped `actions/checkout` to v5 (Node 20 deprecation warning).
+- Second deploy succeeded: 1 machine in `fra`, live at https://streamfluencer.fly.dev. Verified in a browser: content loads from Supabase, article and profile deep links work, images load, `/healthz` returns 200.

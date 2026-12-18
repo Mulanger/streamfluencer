@@ -2,6 +2,8 @@
 
 News about the streamers you follow. React + Vite front end, Supabase for content, Fly.io for hosting.
 
+**Live:** https://streamfluencer.fly.dev (deploys automatically on every push to `main`)
+
 - **Mobile (< 768 px):** follows the mobile design (Home, Article, Streamer profile, bottom tab bar).
 - **Desktop (≥ 768 px):** follows the desktop design (top nav with centred logo, card grids, 21:9 article hero).
 
