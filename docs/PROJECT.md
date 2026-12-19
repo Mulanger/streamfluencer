@@ -145,3 +145,8 @@ Build-time config (Supabase URL, publishable key, site URL) lives in `[build.arg
 - Skeletons only appear if loading takes longer than 120 ms, so fast loads never flash. Content fades in when ready; card, article and banner images fade in when loaded.
 - Local testing: `http://localhost:5173/?slow=3000` delays content by 3 s (dev builds only, ignored in production).
 - `ContentProvider` moved inside the router layout so nav and headings render before data.
+
+### 2026-12-19 – Feed hands scrolling back to the page
+- Feed boxes now use `overscroll-behavior-y: auto`: mid-feed the page still stays still, but once the feed reaches its top (or bottom), continuing to swipe scrolls the page, so you can swipe all the way back up to the top of the page. Previously the feed stopped at its top and the page did not follow.
+- Mouse drag in the mobile layout does the same: the part of a drag past the feed's edge moves the page, and momentum glides on into the page.
+- Verified with simulated touch at 390×844 and mouse drag at 483 px.

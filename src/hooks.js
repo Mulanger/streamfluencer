@@ -44,6 +44,7 @@ export function useMouseDragPageScroll() {
     let startX = 0;
     let startY = 0;
     let startTop = 0;
+    let startPage = 0;
     let target = null; // a .feed-box that can scroll, or null for the page
     let lastY = 0;
     let lastT = 0;
@@ -64,6 +65,7 @@ export function useMouseDragPageScroll() {
       const box = e.target.closest('.feed-box');
       target = box && box.scrollHeight > box.clientHeight + 1 ? box : null;
       startTop = target ? target.scrollTop : window.scrollY;
+      startPage = window.scrollY;
       lastT = performance.now();
       velocity = 0;
       dragging = false;
@@ -86,8 +88,16 @@ export function useMouseDragPageScroll() {
       velocity = (e.clientY - lastY) / Math.max(1, now - lastT);
       lastY = e.clientY;
       lastT = now;
-      if (target) target.scrollTop = startTop - dy;
-      else window.scrollTo(0, startTop - dy);
+      if (target) {
+        // Scroll the feed; whatever is left over past its top or bottom moves the page.
+        const want = startTop - dy;
+        const max = target.scrollHeight - target.clientHeight;
+        const inBox = Math.max(0, Math.min(max, want));
+        target.scrollTop = inBox;
+        window.scrollTo(0, startPage + (want - inBox));
+      } else {
+        window.scrollTo(0, startTop - dy);
+      }
       e.preventDefault();
     };
 
@@ -106,8 +116,14 @@ export function useMouseDragPageScroll() {
       const scroller = target;
       const step = () => {
         if (Math.abs(v) < 0.5) return;
-        if (scroller) scroller.scrollTop += v;
-        else window.scrollBy(0, v);
+        if (scroller) {
+          const before = scroller.scrollTop;
+          scroller.scrollTop += v;
+          const moved = scroller.scrollTop - before;
+          if (Math.abs(moved) < Math.abs(v)) window.scrollBy(0, v - moved); // glide on into the page
+        } else {
+          window.scrollBy(0, v);
+        }
         v *= 0.95;
         raf = requestAnimationFrame(step);
       };

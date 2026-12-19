@@ -1697,7 +1697,9 @@ html {
     max-height: min(58vh, 520px);
     max-height: min(58dvh, 520px);
     overflow-y: auto;
-    overscroll-behavior-y: contain; /* the page does not move while you scroll the feed */
+    /* Mid-feed the page stays still; at the top or bottom of the feed a further swipe
+       carries on into the page (scroll chaining), so you can scroll all the way back up. */
+    overscroll-behavior-y: auto;
     scrollbar-width: none;
     padding: 4px 0;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
